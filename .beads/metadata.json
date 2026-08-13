@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "lira",
+  "project_id": "654a0108-4f3b-4c07-b688-f5f914c12d47"
+}
