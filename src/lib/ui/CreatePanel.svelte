@@ -16,12 +16,14 @@
 </script>
 
 {#if open}
-	<section class="card create-panel">
+	<section class="sheet create-panel">
 		<h2>{label}</h2>
 		{#if error}<p class="err">{error}</p>{/if}
 		{@render children()}
 		{#if !error}
-			<p><button type="button" class="ghost" onclick={() => (opened = false)}>取消</button></p>
+			<p class="actions">
+				<button type="button" class="ghost" onclick={() => (opened = false)}>取消</button>
+			</p>
 		{/if}
 	</section>
 {:else}

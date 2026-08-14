@@ -3,7 +3,7 @@
 	import { page } from '$app/state';
 	import AppShell from '$lib/ui/AppShell.svelte';
 	import CreatePanel from '$lib/ui/CreatePanel.svelte';
-	import { priorityLabel } from '$lib/catalog';
+	import { priorityLabel, priorityTone, stateTone } from '$lib/catalog';
 
 	let { data, form } = $props();
 
@@ -35,11 +35,10 @@
 >
 	<div class="page-head">
 		<h1>{data.pool.title}</h1>
-		<p>
-			<a href={hrefFor('board')}>看板</a>
-			·
-			<a href={hrefFor('list')}>列表</a>
-		</p>
+		<nav class="tabs" aria-label="视图">
+			<a class:active={data.view === 'board'} href={hrefFor('board')}>看板</a>
+			<a class:active={data.view === 'list'} href={hrefFor('list')}>列表</a>
+		</nav>
 	</div>
 	<CreatePanel label={data.pool.createLabel} error={form?.error}>
 		<form method="POST" action="?/create" use:enhance>
@@ -66,11 +65,11 @@
 				</label>
 			</div>
 			<label>描述 <textarea name="description" rows="4"></textarea></label>
-			<p><button type="submit">{data.pool.createLabel}</button></p>
+			<p class="actions"><button type="submit">{data.pool.createLabel}</button></p>
 		</form>
 	</CreatePanel>
 
-	<form class="card" method="GET">
+	<form class="toolbar" method="GET">
 		<input type="hidden" name="view" value={data.view} />
 		<div class="row">
 			<label>关键词 <input name="q" value={data.filters.q} /></label>
@@ -104,7 +103,7 @@
 				</select>
 			</label>
 		</div>
-		<p><button type="submit">筛选</button></p>
+		<p class="actions"><button type="submit">筛选</button></p>
 	</form>
 
 	{#if data.view === 'list'}
@@ -115,17 +114,33 @@
 			<tbody>
 				{#each data.issues as issue (issue.id)}
 					<tr>
-						<td>{issue.identifier}</td>
+						<td class="mono">{issue.identifier}</td>
 						<td><a href="/projects/{data.project.id}/issues/{issue.id}">{issue.title}</a></td>
-						<td>{issue.state.name}</td>
+						<td><span class="tag tag-{stateTone(issue.state.type)}">{issue.state.name}</span></td>
 						<td>{issue.assignee?.name ?? '—'}</td>
-						<td>{priorityLabel(issue.priority)}</td>
+						<td>
+							{#if issue.priority}
+								<span class="tag tag-{priorityTone(issue.priority)}">{priorityLabel(issue.priority)}</span>
+							{:else}
+								<span class="muted">—</span>
+							{/if}
+						</td>
 					</tr>
 				{:else}
-					<tr><td colspan="5" class="muted">这个池还是空的。</td></tr>
+					<tr><td colspan="5">
+						<div class="empty">
+							<strong>这个池还是空的</strong>
+							用上面的按钮记第一条{data.pool.title}。
+						</div>
+					</td></tr>
 				{/each}
 			</tbody>
 		</table>
+	{:else if data.issues.length === 0}
+		<div class="empty">
+			<strong>这个池还是空的</strong>
+			用上面的按钮记第一条{data.pool.title}。
+		</div>
 	{:else}
 		<div class="board">
 			{#each data.columns as column (column.id)}
@@ -143,9 +158,12 @@
 							draggable="true"
 							ondragstart={(e) => e.dataTransfer?.setData('text/plain', issue.id)}
 						>
-							<div class="muted">{issue.identifier}</div>
+							<div class="mono muted">{issue.identifier}</div>
 							<div>{issue.title}</div>
 							<div class="muted">{issue.assignee?.name ?? '未指派'}</div>
+							{#if issue.priority}
+								<span class="tag tag-{priorityTone(issue.priority)}">{priorityLabel(issue.priority)}</span>
+							{/if}
 						</a>
 						<form id="move-{issue.id}" method="POST" action="?/move" use:enhance>
 							<input type="hidden" name="issueId" value={issue.id} />

@@ -9,6 +9,8 @@ import {
 	pickTypeGroup,
 	poolFromPath,
 	priorityLabel,
+	priorityTone,
+	stateTone,
 	visibleStates,
 	type WorkflowState
 } from './catalog';
@@ -98,6 +100,10 @@ describe('catalog', () => {
 		expect(priorityLabel(0)).toBe('无');
 		expect(priorityLabel(1)).toBe('紧急');
 		expect(priorityLabel(2)).toBe('高');
+		expect(priorityTone(1)).toBe('red');
+		expect(priorityTone(0)).toBe('mute');
+		expect(stateTone('started')).toBe('blue');
+		expect(stateTone('canceled')).toBe('red');
 	});
 
 	it('reuses existing Type children or flat labels', () => {

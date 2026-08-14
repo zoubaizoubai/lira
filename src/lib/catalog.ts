@@ -86,6 +86,24 @@ export function priorityLabel(priority: number): string {
 	return PRIORITY_LABELS[priority] ?? '无';
 }
 
+export type Tone = 'red' | 'yellow' | 'blue' | 'green' | 'mute';
+
+export function priorityTone(priority: number): Tone {
+	if (priority === 1) return 'red';
+	if (priority === 2) return 'yellow';
+	if (priority === 3) return 'blue';
+	if (priority === 4) return 'green';
+	return 'mute';
+}
+
+export function stateTone(type: string): Tone {
+	if (type === 'started') return 'blue';
+	if (type === 'completed') return 'green';
+	if (type === 'canceled' || type === 'duplicate') return 'red';
+	if (type === 'backlog') return 'yellow';
+	return 'mute';
+}
+
 export type IssueCreateFields = {
 	title: string;
 	description?: string;
