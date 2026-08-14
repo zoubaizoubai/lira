@@ -5,5 +5,5 @@
 <main class="login card">
 	<h1>{page.status}</h1>
 	<p class="err">{page.error?.message ?? '出错了'}</p>
-	<p><a href="/">回项目列表</a></p>
+	<p><a href="/home">回项目列表</a></p>
 </main>

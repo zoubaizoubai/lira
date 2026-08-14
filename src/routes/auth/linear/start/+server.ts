@@ -6,7 +6,7 @@ import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async ({ cookies }) => {
 	if (!oauthConfigured()) {
-		throw redirect(303, '/login?error=config');
+		throw redirect(303, '/?error=config');
 	}
 	const state = randomBase64Url(16);
 	const { verifier } = createPkce();

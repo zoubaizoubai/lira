@@ -1,7 +1,7 @@
 import { redirect, type Handle } from '@sveltejs/kit';
 import { readSession } from '$lib/server/session';
 
-const PUBLIC = new Set(['/login', '/auth/linear/start', '/auth/linear/callback']);
+const PUBLIC = new Set(['/', '/login', '/taste', '/auth/linear/start', '/auth/linear/callback']);
 
 export const handle: Handle = async ({ event, resolve }) => {
 	event.locals.session = await readSession(event.cookies);
@@ -17,7 +17,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 				headers: { 'content-type': 'application/json' }
 			});
 		}
-		throw redirect(303, '/login');
+		throw redirect(303, '/');
 	}
 
 	return resolve(event);

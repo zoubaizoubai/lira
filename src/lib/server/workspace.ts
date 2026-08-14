@@ -27,7 +27,7 @@ function remapLinearError(event: RequestEvent, err: unknown): never {
 	if (err instanceof LinearHttpError && err.status === 401) {
 		clearSession(event.cookies);
 		event.locals.session = null;
-		throw redirect(303, '/login');
+		throw redirect(303, '/');
 	}
 	if (err instanceof LinearHttpError && err.status === 429) {
 		error(429, err.message);

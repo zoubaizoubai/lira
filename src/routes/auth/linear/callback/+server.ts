@@ -6,7 +6,7 @@ import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async ({ url, cookies }) => {
 	const denied = oauthErrorMessage(url);
-	if (denied) throw redirect(303, `/login?error=${encodeURIComponent(denied)}`);
+	if (denied) throw redirect(303, `/?error=${encodeURIComponent(denied)}`);
 
 	const code = url.searchParams.get('code');
 	const state = url.searchParams.get('state');
@@ -16,7 +16,7 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 	cookies.delete('lira_oauth_verifier', { path: '/' });
 
 	if (!code || !state || !expected || state !== expected || !verifier) {
-		throw redirect(303, `/login?error=${encodeURIComponent('授权状态无效，请重试。')}`);
+		throw redirect(303, `/?error=${encodeURIComponent('授权状态无效，请重试。')}`);
 	}
 
 	try {
@@ -24,12 +24,12 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 		const client = new LinearClient(tokens, async () => {});
 		const user = await client.viewer();
 		await writeSession(cookies, { ...tokens, user });
-		throw redirect(303, '/');
+		throw redirect(303, '/home');
 	} catch (err) {
 		if (err && typeof err === 'object' && 'status' in err && (err as { status: number }).status === 303) {
 			throw err;
 		}
 		const message = err instanceof Error ? err.message : '换取 Linear token 失败';
-		throw redirect(303, `/login?error=${encodeURIComponent(message)}`);
+		throw redirect(303, `/?error=${encodeURIComponent(message)}`);
 	}
 };

@@ -21,7 +21,8 @@
 	<aside class="side">
 		<strong>Lira</strong>
 		<nav>
-			<a class:active={active === 'projects'} href="/">项目</a>
+			<a href="/">介绍</a>
+			<a class:active={active === 'projects'} href="/home">项目</a>
 			{#if projectId}
 				<p class="muted" style="margin:0.75rem 0 0.25rem">{projectName}</p>
 				<a class:active={active === 'home'} href="/projects/{projectId}">概览</a>
