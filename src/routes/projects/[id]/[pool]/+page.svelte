@@ -2,6 +2,7 @@
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
 	import AppShell from '$lib/ui/AppShell.svelte';
+	import CreatePanel from '$lib/ui/CreatePanel.svelte';
 	import { priorityLabel } from '$lib/catalog';
 
 	let { data, form } = $props();
@@ -32,12 +33,42 @@
 	projectName={data.project.name}
 	active={data.pool.path}
 >
-	<h1>{data.pool.title}</h1>
-	<p>
-		<a href={hrefFor('board')}>看板</a>
-		·
-		<a href={hrefFor('list')}>列表</a>
-	</p>
+	<div class="page-head">
+		<h1>{data.pool.title}</h1>
+		<p>
+			<a href={hrefFor('board')}>看板</a>
+			·
+			<a href={hrefFor('list')}>列表</a>
+		</p>
+	</div>
+	<CreatePanel label={data.pool.createLabel} error={form?.error}>
+		<form method="POST" action="?/create" use:enhance>
+			<div class="row">
+				<label>标题 <input name="title" required /></label>
+				<label
+					>指派
+					<select name="assigneeId">
+						<option value="">未指派</option>
+						{#each data.members as member (member.id)}
+							<option value={member.id}>{member.name}</option>
+						{/each}
+					</select>
+				</label>
+				<label
+					>优先级
+					<select name="priority">
+						<option value="0">无</option>
+						<option value="1">紧急</option>
+						<option value="2">高</option>
+						<option value="3">中</option>
+						<option value="4">低</option>
+					</select>
+				</label>
+			</div>
+			<label>描述 <textarea name="description" rows="4"></textarea></label>
+			<p><button type="submit">{data.pool.createLabel}</button></p>
+		</form>
+	</CreatePanel>
 
 	<form class="card" method="GET">
 		<input type="hidden" name="view" value={data.view} />
@@ -47,7 +78,7 @@
 				>指派
 				<select name="assignee">
 					<option value="">全部</option>
-					{#each data.members as member}
+					{#each data.members as member (member.id)}
 						<option value={member.id} selected={member.id === data.filters.assigneeId}>{member.name}</option>
 					{/each}
 				</select>
@@ -56,7 +87,7 @@
 				>状态
 				<select name="state">
 					<option value="">全部</option>
-					{#each data.states as state}
+					{#each data.states as state (state.id)}
 						<option value={state.id} selected={state.id === data.filters.stateId}>{state.name}</option>
 					{/each}
 				</select>
@@ -76,44 +107,13 @@
 		<p><button type="submit">筛选</button></p>
 	</form>
 
-	<section class="card" style="margin:1rem 0">
-		<h2>{data.pool.createLabel}</h2>
-		{#if form?.error}<p class="err">{form.error}</p>{/if}
-		<form method="POST" action="?/create" use:enhance>
-			<div class="row">
-				<label>标题 <input name="title" required /></label>
-				<label
-					>指派
-					<select name="assigneeId">
-						<option value="">未指派</option>
-						{#each data.members as member}
-							<option value={member.id}>{member.name}</option>
-						{/each}
-					</select>
-				</label>
-				<label
-					>优先级
-					<select name="priority">
-						<option value="0">无</option>
-						<option value="1">紧急</option>
-						<option value="2">高</option>
-						<option value="3">中</option>
-						<option value="4">低</option>
-					</select>
-				</label>
-			</div>
-			<label>描述 <textarea name="description" rows="4"></textarea></label>
-			<p><button type="submit">{data.pool.createLabel}</button></p>
-		</form>
-	</section>
-
 	{#if data.view === 'list'}
 		<table>
 			<thead>
 				<tr><th>编号</th><th>标题</th><th>状态</th><th>指派</th><th>优先级</th></tr>
 			</thead>
 			<tbody>
-				{#each data.issues as issue}
+				{#each data.issues as issue (issue.id)}
 					<tr>
 						<td>{issue.identifier}</td>
 						<td><a href="/projects/{data.project.id}/issues/{issue.id}">{issue.title}</a></td>
@@ -128,7 +128,7 @@
 		</table>
 	{:else}
 		<div class="board">
-			{#each data.columns as column}
+			{#each data.columns as column (column.id)}
 				<div
 					class="col"
 					role="region"
@@ -136,7 +136,7 @@
 					ondrop={(e) => onDrop(column.id, e)}
 				>
 					<h3>{column.name}</h3>
-					{#each data.issues.filter((issue) => issue.state.id === column.id) as issue}
+					{#each data.issues.filter((issue) => issue.state.id === column.id) as issue (issue.id)}
 						<a
 							class="ticket"
 							href="/projects/{data.project.id}/issues/{issue.id}"

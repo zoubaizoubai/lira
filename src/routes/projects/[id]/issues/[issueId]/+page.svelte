@@ -2,10 +2,12 @@
 	import { enhance } from '$app/forms';
 	import { POOLS } from '$lib/catalog';
 	import AppShell from '$lib/ui/AppShell.svelte';
+	import Prose from '$lib/ui/Prose.svelte';
 
 	let { data, form } = $props();
 	const issue = $derived(data.issue);
 	const active = $derived(data.pool ? POOLS[data.pool].path : 'home');
+	let editingDesc = $state(false);
 </script>
 
 <svelte:head><title>{issue.identifier} · {data.project.name}</title></svelte:head>
@@ -14,13 +16,23 @@
 	<p class="muted">{issue.identifier}</p>
 	{#if form?.error}<p class="err">{form.error}</p>{/if}
 
-	<form method="POST" action="?/save" use:enhance class="card grid">
+	<form
+		method="POST"
+		action="?/save"
+		use:enhance={() => {
+			return async ({ result, update }) => {
+				await update();
+				if (result.type === 'success') editingDesc = false;
+			};
+		}}
+		class="card grid"
+	>
 		<label>标题 <input name="title" value={issue.title} required /></label>
 		<div class="row">
 			<label
 				>状态
 				<select name="stateId">
-					{#each data.states as state}
+					{#each data.states as state (state.id)}
 						<option value={state.id} selected={state.id === issue.state.id}>{state.name}</option>
 					{/each}
 				</select>
@@ -29,7 +41,7 @@
 				>指派
 				<select name="assigneeId">
 					<option value="">未指派</option>
-					{#each data.members as member}
+					{#each data.members as member (member.id)}
 						<option value={member.id} selected={member.id === issue.assignee?.id}>{member.name}</option>
 					{/each}
 				</select>
@@ -45,7 +57,21 @@
 				</select>
 			</label>
 		</div>
-		<label>描述 <textarea name="description" rows="10">{issue.description ?? ''}</textarea></label>
+		<div>
+			<div class="muted">描述</div>
+			{#if editingDesc}
+				<textarea name="description" rows="10">{issue.description ?? ''}</textarea>
+				<p>
+					<button type="button" class="ghost" onclick={() => (editingDesc = false)}>取消编辑</button>
+				</p>
+			{:else}
+				<Prose source={issue.description} />
+				<input type="hidden" name="description" value={issue.description ?? ''} />
+				<p>
+					<button type="button" class="ghost" onclick={() => (editingDesc = true)}>编辑描述</button>
+				</p>
+			{/if}
+		</div>
 		<p><button type="submit">保存</button></p>
 	</form>
 
@@ -53,7 +79,7 @@
 		<h2>类型</h2>
 		<form method="POST" action="?/type" use:enhance class="row">
 			<select name="pool">
-				{#each Object.values(POOLS) as pool}
+				{#each Object.values(POOLS) as pool (pool.id)}
 					<option value={pool.id} selected={pool.id === data.pool}>{pool.title}</option>
 				{/each}
 			</select>
@@ -63,7 +89,7 @@
 
 	<section class="card" style="margin-top:1rem">
 		<h2>{data.relatedHeading}</h2>
-		{#each data.relations as rel}
+		{#each data.relations as rel (rel.id)}
 			<div class="row">
 				<a href="/projects/{data.project.id}/issues/{rel.issue.id}">
 					{rel.issue.identifier} {rel.issue.title}
@@ -92,10 +118,10 @@
 
 	<section class="card" style="margin-top:1rem">
 		<h2>评论</h2>
-		{#each data.comments as comment}
+		{#each data.comments as comment (comment.id)}
 			<article>
 				<p class="muted">{comment.user?.name ?? '未知'} · {comment.createdAt}</p>
-				<div class="prose">{comment.body}</div>
+				<Prose source={comment.body} />
 			</article>
 		{:else}
 			<p class="muted">还没有评论。</p>
